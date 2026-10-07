@@ -127,6 +127,25 @@ An AVG array is a contiguous run of predicted AVGs on a contig. Long runs of adj
 
 These defaults balance accuracy and recall and are based on benchmarking and community best practices. Thresholds are configurable via `--bitscore`, `--bitscore-fraction-heuristic`, `--evalue`, and `--cov-fraction`, but changing them is generally not recommended.
 
+## Why didn't all of the viruses/scaffolds in my input end up in the results?
+
+By default, `checkamg annotate` requires each scaffold to meet **both** of these criteria:
+
+* A minimum scaffold length of **5 kb**
+* At least **4 ORFs** encoded by the scaffold
+
+For nucleotide inputs, `checkamg annotate` checks both the scaffold length and the number of ORFs predicted by `pyrodigal-GV`. For amino-acid inputs, only the number of ORFs is checked; scaffolds are inferred from sequence headers to determine the number of ORFs per scaffold.
+
+If sequences from your input are missing from the results, try setting `-l 1000 -f 1` to reduce the minimum scaffold length to **1 kb** and the minimum number of ORFs to **1**.
+
+`checkamg de-novo` has additional requirements:
+
+* Each scaffold must contain at least **5 ORFs**, either predicted by `pyrodigal-GV` or provided by the user. This cannot be adjusted.
+* Each scaffold can contain at most **2,048 ORFs**. Scaffolds exceeding this limit are split into fragments and proceed through the pipeline.
+* Amino-acid sequences can contain at most **20,000 residues**. Longer sequences are dropped and do not proceed through the pipeline.
+
+Running `checkamg end-to-end` enforces the same limits for the `annotate` and `de-novo` modules. The minimum scaffold length and minimum number of ORFs can also be adjusted for `end-to-end` using the same arguments as `checkamg annotate`, as noted above. However, this only affects the filters applied in the `annotate` module, not `de-novo`.
+
 ## Snakemake
 
 CheckAMG modules are executed as [Snakemake](https://snakemake.readthedocs.io/en/stable/) pipelines. If a run is interrupted, it can resume from the last complete step as long as intermediate files exist.
