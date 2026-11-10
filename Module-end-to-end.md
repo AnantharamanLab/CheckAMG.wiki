@@ -76,6 +76,7 @@ A curated subset of the [annotate](Module-annotate) parameters is exposed (the r
 
 ## Outputs
 
+* `README.txt`: points to `03_aggregate/avg_predictions.tsv`, the combined result to start with.
 * `01_annotate/`: a full [annotate](Module-annotate#outputs) output.
 * `02_denovo/`: a full [de-novo](Module-de-novo#outputs) output.
-* `03_aggregate/`: the merged [aggregate](Module-aggregate#outputs) report (`aggregated_results.tsv`, `aggregated_results_detailed.tsv`, and `aggregated_results_categories.tsv`). The categories table can list multiple function categories per AVG (especially AMGs); this does **not** mean the gene acts in all of them (or any). See [Why does one AVG have multiple function categories?](FAQ#multiple-categories).
+* `03_aggregate/`: the merged [aggregate](Module-aggregate#outputs) report (`README.txt`, `avg_predictions.tsv`, `genome_summary.tsv`, and the `detailed/` tables). A single AVG (especially an AMG) can list multiple function categories, and this does **not** mean the gene acts in all of them (or any). See [Why does one AVG have multiple function categories?](FAQ#multiple-categories).

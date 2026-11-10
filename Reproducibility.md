@@ -20,6 +20,8 @@ The large inputs and intermediate datasets are available as the Supplemental Dat
 
 The notebooks read and write absolute paths on the analysis server. The paths are set in the first code cells of each notebook.
 
+The cached CheckAMG runs were produced with versions before 1.2, which reorganized the output files (see the [changelog](https://github.com/AnantharamanLab/CheckAMG/blob/main/changelog.md)). The notebooks therefore read the earlier file names and locations, such as `results/final_results.tsv`. CheckAMG 1.2 and later produce the same predictions under the new names (e.g. `results/detailed/all_proteins.tsv`).
+
 Four cached results came from runs that were not deterministic:
 
 * the Leiden protein families in `novel_avgs.ipynb`

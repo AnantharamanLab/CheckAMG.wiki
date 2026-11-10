@@ -115,24 +115,29 @@ CheckAMG_annotate_output
 |-- CheckAMG_annotate.log
 |-- config_annotate.yaml
 |-- results/
-|   |-- faa_metabolic/
+|   |-- README.txt
+|   |-- avg_predictions.tsv
+|   |-- genome_summary.tsv
+|   |-- faa/
 |   |   |-- AMGs_all.faa
 |   |   |-- AMGs_high_confidence.faa
 |   |   |-- AMGs_medium_confidence.faa
-|   |   `-- AMGs_low_confidence.faa
-|   |-- faa_physiology/
-|   |   `-- APGs_*.faa
-|   |-- faa_regulatory/
+|   |   |-- AMGs_low_confidence.faa
+|   |   |-- APGs_*.faa
 |   |   `-- AReGs_*.faa
-|   |-- final_results.tsv
-|   |-- gene_annotations.tsv
-|   |-- genes_genomic_context.tsv
-|   |-- metabolic_genes_curated.tsv
-|   |-- physiology_genes_curated.tsv
-|   |-- regulation_genes_curated.tsv
-|   |-- metabolic_gene_categories.tsv
-|   |-- physiology_gene_categories.tsv
-|   `-- regulatory_gene_categories.tsv
+|   `-- detailed/
+|       |-- all_proteins.tsv
+|       |-- filtered_candidates.tsv
+|       |-- run_summary.tsv
+|       |-- gene_annotations.tsv
+|       |-- genes_genomic_context.tsv
+|       |-- metabolic_genes_curated.tsv
+|       |-- physiology_genes_curated.tsv
+|       |-- regulation_genes_curated.tsv
+|       |-- metabolic_gene_categories.tsv
+|       |-- physiology_gene_categories.tsv
+|       |-- regulation_gene_categories.tsv
+|       `-- *_genes_filter_reasons.tsv
 |-- snakemake/
 `-- wdir/
 ```
@@ -140,14 +145,23 @@ CheckAMG_annotate_output
 * `CheckAMG_annotate.log`: log file for the run.
 * `config_annotate.yaml`: Snakemake pipeline configuration.
 * `results/`:
-  * `faa_metabolic/`, `faa_physiology/`, `faa_regulatory/`: predicted AVG amino-acid sequences by type and confidence.
-  * `final_results.tsv`: summary table of AVG predictions. Contains all genes that passed length/CDS filtering (metabolic, physiological, regulatory, and unclassified). Filter on the "Protein Classification" column. Includes the "Protein in Strict Viral Region" column indicating whether a protein falls within a strict viral region (i.e. one that would *not* be filtered under `--filter-ambig-regions`).
-  * `gene_annotations.tsv`: all gene annotations.
-  * `genes_genomic_context.tsv`: gene-level genomic context used for confidence assignment.
-  * `*_genes_curated.tsv`: curated lists of metabolic, physiological, and regulatory genes after false-positive filtering.
-  * `*_gene_categories.tsv`: all applicable multi-level functional categories for each reference AMG/APG/AReG. An AVG (especially an AMG) can list multiple categories because its matched reference family has been described in multiple pathways; this does **not** mean the gene acts in all of them (or any). See [Why does one AVG have multiple function categories?](FAQ#multiple-categories).
+  * `README.txt`: a summary of the run and a guide to every output file and column. Start here.
+  * `avg_predictions.tsv`: the main result, with one row per predicted AVG. Columns include the AVG type (AMG, APG, or AReG), function, viral-origin confidence and probability, [AMG weight](FAQ#amg-weight), functional categories, the HMM hit that supports the prediction (database, ID, and bit score), and the "Protein in Strict Viral Region" column. Filter on the "Viral Origin Confidence" column (see [Which confidence levels should I use?](FAQ#confidence-levels)).
+  * `genome_summary.tsv`: one row per genome, with the number of AMGs, APGs, and AReGs at each viral-origin confidence level and the functions of the high-confidence AVGs.
+  * `faa/`: predicted AVG amino-acid sequences by type and confidence. A protein that qualifies as more than one AVG type appears in each matching file.
+  * `detailed/`: supporting tables.
+    * `all_proteins.tsv`: all genes that passed length/CDS filtering (metabolic, physiological, regulatory, and unclassified), with their classification, annotation status, viral-origin confidence, and best hit in each database. Includes the "Protein in Strict Viral Region" column indicating whether a protein falls within a strict viral region (i.e. one that would *not* be filtered under `--filter-ambig-regions`).
+    * `filtered_candidates.tsv`: proteins that matched an AVG reference but were removed during curation, with the reason (one row per protein and candidate AVG type).
+    * `run_summary.tsv`: the CheckAMG version, database, parameters, input counts before and after the length and ORF filters, and the number of predictions.
+    * `gene_annotations.tsv`: all gene annotations.
+    * `genes_genomic_context.tsv`: gene-level genomic context used for confidence assignment.
+    * `*_genes_curated.tsv`: curated lists of metabolic, physiological, and regulatory genes after false-positive filtering.
+    * `*_gene_categories.tsv`: all applicable multi-level functional categories for each reference AMG/APG/AReG, with one row per category. An AVG (especially an AMG) can list multiple categories because its matched reference family has been described in multiple pathways, and this does **not** mean the gene acts in all of them (or any). See [Why does one AVG have multiple function categories?](FAQ#multiple-categories).
+    * `*_genes_filter_reasons.tsv`: the curation record of each candidate AVG, with the reasons it was kept or removed.
 * `snakemake/`: Snakemake `.done` files.
 * `wdir/`: intermediate files.
+
+With `--save-to-parquet`, the tables are written as parquet instead of TSV. `README.txt` and `run_summary.tsv` are always plain text.
 
 Examples of these output files are in [`examples/example_outputs`](https://github.com/AnantharamanLab/CheckAMG/tree/main/examples/example_outputs).
 

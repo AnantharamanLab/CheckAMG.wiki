@@ -21,6 +21,17 @@ CheckAMG offers two independent approaches:
 
 The two can be combined with [aggregate](Module-aggregate) or run together via [end-to-end](Module-end-to-end). `de-novo` is more sensitive and can recover AVGs that `annotate` cannot detect, while `annotate` provides functional classification and curation. See the [Home](Home) page for guidance on which to run.
 
+## <a name="which-files"></a>Which output files should I look at first?
+
+> **TL;DR** Open `README.txt`, then `avg_predictions.tsv`.
+
+Each results folder starts with a `README.txt` that summarizes the run and explains every file and column, and two main tables:
+
+* `avg_predictions.tsv`: one row per predicted AVG.
+* `genome_summary.tsv`: one row per genome, with AVG counts.
+
+For `end-to-end` runs, start with `03_aggregate/avg_predictions.tsv`, which combines the `annotate` and `de-novo` predictions. The `annotate` results in `01_annotate/results/` list the annotation-based predictions at every viral-origin confidence level. All other tables are in `detailed/`, including `all_proteins.tsv` (every protein, AVG or not) and, for `annotate`, `filtered_candidates.tsv` (proteins removed during curation, with the reason). See the [annotate](Module-annotate#outputs), [aggregate](Module-aggregate#outputs), and [end-to-end](Module-end-to-end#outputs) pages for the full list.
+
 ## How does `annotate` classify and curate its predictions?
 
 `annotate` applies a multi-stage process:
@@ -53,7 +64,9 @@ Use the default for most cases. Switch to `all_filters` to be stricter, or pass 
 
 ## <a name="multiple-categories"></a>Why does one AVG have multiple function categories?
 
-CheckAMG reports multi-level functional categories (`category_L1`, `category_L2`, `category_L3`) for classified AVGs, and a single AVG, particularly an AMG, can be assigned to **more than one** category. This is expected and reflects how the reference data are built, not a claim about the gene's actual activity.
+CheckAMG reports multi-level functional categories (levels 1, 2, and 3) for classified AVGs, and a single AVG, particularly an AMG, can be assigned to **more than one** category. This is expected and reflects how the reference data are built, not a claim about the gene's actual activity.
+
+In `avg_predictions.tsv`, the "Functional Category Paths (L1 > L2 > L3)" column lists every assignment as a full path (e.g. `Carbohydrate metabolism > Glycolysis / EMP; Energy metabolism > Glycolysis / EMP`), and the "Functional Categories (Level 1)" column lists the level 1 categories alone for filtering. The `*_gene_categories.tsv` tables in `detailed/` list one assignment per row.
 
 The reference metabolic protein families that CheckAMG matches against have been described in the literature as participating in multiple metabolic pathways. When a query protein matches such a family, CheckAMG reports **all** of the pathways that family has been associated with, because, with sequence data alone and no host context, there is no way to determine which one (if any) the protein actually functions in.
 
@@ -75,15 +88,17 @@ A LightGBM model, trained on real and simulated viral/non-viral data, makes thes
 
 > `de-novo` reports its own separate confidence levels (**very high**, **high**, **medium**, **low**) for AVG-like, viral, and combined Final AVG probabilities, derived from PST nearest-neighbor voting rather than the LightGBM context model. See [de-novo](Module-de-novo#outputs).
 
-## Which confidence levels should I use?
+## <a name="confidence-levels"></a>Which confidence levels should I use?
 
 > **TL;DR** When in doubt, use high, but medium can be included if your input is virus-enriched.
 
 The precision and recall of each confidence level depend on the input dataset.
 
 * **High-confidence**: high-confidence predictions can almost always be trusted (false-discovery rate < 0.05 in most cases). They are conservative to maintain integrity even when viral proteins are rare. **Recommended when viral proteins are relatively rare (mixed-community metagenomes) or the input composition is unknown.**
-* **Medium-confidence**: significantly increases recovery of truly viral proteins. Maintains FDR < 0.1 in datasets with at least ~33% viral proteins, but FDR rises as inputs become increasingly non-viral. **Recommended together with high-confidence when roughly one-half or more of your input sequences are viral** (e.g. outputs from most virus prediction tools, or viromes).
-* **Low-confidence**: not filtered at all. Only use when you are certain all input sequences are free of non-viral contamination (complete or isolate viral genomes), or for testing.
+* **Medium-confidence**: significantly increases recovery of truly viral proteins. Maintains FDR < 0.1 in datasets with at least ~33% viral proteins, but FDR rises as inputs become increasingly non-viral. **Recommended together with high-confidence for viromes, confident predictions from virus prediction tools, and isolate or complete viral genomes.**
+* **Low-confidence**: not recommended for any analysis. These proteins lack sufficient support for viral origin and may be encoded by host or other non-viral sequence.
+
+> If you ran `de-novo` (for example, through `end-to-end`), use the `de-novo` Final AVG Confidence Level in the [aggregate](Module-aggregate#outputs) outputs to judge AVG predictions when it is available. The viral-origin confidence above applies to the `annotate` results.
 
 ## <a name="strict-viral-regions"></a>What are strict viral regions?
 
@@ -91,7 +106,7 @@ The precision and recall of each confidence level depend on the input dataset.
 
 A strict viral region is a stretch of a contig where CheckAMG annotate is extra confident that it's genuinely viral. Strict viral regions are identified from window-average VL-scores (`--min-window-avg-vlscore`) and then refined using per-gene V-scores (`--min-flank-vscore`), or viral hallmark genes if `--use-hallmark` is enabled (stricter, lower recall).
 
-Every gene's membership is reported in the `final_results.tsv` "Protein in Strict Viral Region" column. The `--filter-ambig-regions` option (off by default) excludes any prediction that does not overlap a strict viral region. It is disabled by default because strict-region calls can be too conservative when the annotation rate is low but other viral-origin signals are strong; enable it to be extra conservative.
+Every gene's membership is reported in the "Protein in Strict Viral Region" column of `avg_predictions.tsv` and `detailed/all_proteins.tsv`. The `--filter-ambig-regions` option (off by default) excludes any prediction that does not overlap a strict viral region. It is disabled by default because strict-region calls can be too conservative when the annotation rate is low but other viral-origin signals are strong. Enable it to be extra conservative.
 
 ## <a name="avg-arrays"></a>What are AVG arrays and why are they filtered?
 

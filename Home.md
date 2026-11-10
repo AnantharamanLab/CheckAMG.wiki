@@ -44,6 +44,8 @@ checkamg end-to-end \
   -o CheckAMG_example_out
 ```
 
+Start with `CheckAMG_example_out/03_aggregate/avg_predictions.tsv` and the `README.txt` next to it. See [Which output files should I look at first?](FAQ#which-files).
+
 ## Error reporting
 
 To report bugs or request features, please use the [GitHub Issues page](https://github.com/AnantharamanLab/CheckAMG/issues). To help diagnose issues and debug, please re-run your command that led to the error with the `--debug` flag, and provide all log files (including module-specific logs within the `01_annotate`, `02_denovo`, and `03_aggregate` outputs if running `checkamg end-to-end`).
