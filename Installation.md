@@ -97,6 +97,7 @@ uv pip install torch_scatter --no-build-isolation --no-binary torch_scatter --re
 * **`checkamg` reinstalled the wrong `torch`** — Step order matters. Install `torch` before `checkamg`, or pip pulls the default PyPI `torch`. Recreate the env and run a block above in order.
 * **`torch.cuda.is_available()` is `False` on a GPU node** — your `torch` CUDA build does not match the driver. Reinstall with a different `cuXXX` build (the `torch_scatter` step rebuilds automatically).
 * **`torch_scatter` build fails with `command 'gcc' failed`** — install a compiler, then re-run the `torch_scatter` line: `conda install -c conda-forge gxx_linux-64`.
+* **``version `CXXABI_1.3.15' not found (required by .../libicui18n.so.78)``** on any `checkamg` command, including `checkamg download` or `checkamg --version`: conda-forge `libsqlite` builds from late 2025 to October 2026 link against ICU 78, which needs a newer `libstdc++` than some systems provide (for example, Ubuntu 22.04). PyTorch loads the system `libstdc++` first, so importing `sqlite3` afterwards fails. Fix: `conda update -n CheckAMG -c conda-forge libsqlite`, which installs a current build without ICU.
 * **`faiss-gpu-cu1X` aborts on import** — install via conda instead: `conda install -n CheckAMG -c conda-forge "faiss-gpu=*=*py311*"`.
 
 ## Pack the env for another machine (optional)

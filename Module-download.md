@@ -17,13 +17,13 @@ The space required for the database can be further reduced to about 21 GB if you
 | Argument | Default | Description |
 | --- | --- | --- |
 | `-d`, `--db-dir` | required | Directory where the CheckAMG databases will be placed. |
-| `-f`, `--force` | off | Force re-download even if the databases already exist. |
+| `-f`, `--force` | off | Force re-download even if the databases already exist, discarding any partial downloads. |
 | `-r`, `--rm-hmm` | off | Remove the human-readable HMM files after downloading to save space. CheckAMG only needs the binary files. |
-| `-v`, `--db-version` | latest | Exact CheckAMG database version identifier to download (overrides the latest compatible version). |
+| `-v`, `--db-version` | latest | Exact CheckAMG database version identifier to download (overrides the latest compatible version). Accepts an annotate or a de-novo database identifier, e.g. `CheckAMG_denovo_db_v1.1_20260714`. |
 | `--download-annotate-db` / `--no-download-annotate-db` | enabled | Download the database required by `annotate`. Use `--no-download-annotate-db` to skip it if it already exists. |
 | `--download-denovo-db` / `--no-download-denovo-db` | enabled | Download the larger database required by `de-novo`. Use `--no-download-denovo-db` if you only need `annotate`. |
 
 ## Notes
 
 * Pass the same destination directory to `-d`/`--db-dir` for `annotate`, `de-novo`, and `end-to-end`.
-* If a download is interrupted, re-running `checkamg download` resumes where possible; use `--force` to start over.
+* Interrupted downloads are retried automatically, resuming from where they stopped. If `checkamg download` still exits early, the partial file is kept as `*.tar.gz.tmp` in the destination directory, and running the command again resumes it. Add `--no-download-annotate-db` if the annotate database already finished. Use `--force` to start over.
