@@ -1,8 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AnantharamanLab/CheckAMG/main/assets/logo/checkamg-logo7-circle-white-web-512px.png">
+    <img src="https://raw.githubusercontent.com/AnantharamanLab/CheckAMG/main/assets/logo/checkamg-logo7-square-transparent-web-512px.png" alt="CheckAMG logo" width="250">
+  </picture>
+</p>
+
 # CheckAMG Wiki
 
 **Automated discovery and curation of Auxiliary Metabolic Genes (AMGs), Auxiliary Regulatory Genes (AReGs), and Auxiliary Physiology Genes (APGs) encoded by viral genomes.**
 
-CheckAMG identifies and curates high-confidence auxiliary viral genes (AVGs) in viral genomes. It combines an annotation-based approach (curated functional annotations plus viral genome context) with an annotation-independent approach (a protein genome language model, Protein Set Transformer, fined tuned for AVG prediction). Its prediction approach reflects years of community-defined standards for identifying auxiliary genes, validating that they are virus-encoded, and filtering common misannotations.
+CheckAMG identifies and curates high-confidence auxiliary viral genes (AVGs) in viral genomes. It combines an annotation-based approach (curated functional annotations plus viral genome context) with an annotation-independent approach (a protein genome language model, Protein Set Transformer, finetuned for AVG prediction). Its prediction approach reflects years of community-defined standards for identifying auxiliary genes, validating that they are virus-encoded, and filtering common misannotations.
 
 > ⚠️ **This tool is in active development and has not yet been peer-reviewed.**
 
@@ -27,7 +34,7 @@ An AVG is an **A**uxiliary **V**iral **G**ene: a virus-encoded gene that is non-
 
 CheckAMG offers two independent prediction approaches:
 
-* **`annotate`** (annotation-based) is conservative and produces curated, trustworthy AVG predictions with functional classification (AMG/APG/AReG) and viral-origin confidence. It can only detect AVGs that can be annotate for functions using CheckAMG's HMMsearches.
+* **`annotate`** (annotation-based) is conservative and produces curated, trustworthy AVG predictions with functional classification (AMG/APG/AReG) and viral-origin confidence. It can only detect AVGs that can be annotated with functions using CheckAMG's HMM searches.
 * **`de-novo`** (annotation-independent) is more sensitive. It predicts whether each protein is virus-encoded and auxiliary using PST embeddings and nearest-neighbor search, so it can recover AVGs with no informative annotation. It does not currently assign specific functions.
 
 **Running `end-to-end` is recommended when feasible**, because combining both approaches via `aggregate` often recovers AVGs that `annotate` alone cannot. `de-novo` benefits substantially from a GPU, but GPU access is not required. If a GPU is unavailable or `de-novo` is impractical at your input scale, running `annotate` alone is perfectly fine and still produces trustworthy predictions.
